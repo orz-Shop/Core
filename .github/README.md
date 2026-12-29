@@ -4,7 +4,7 @@ orz_Shop の Unity Editor 拡張で使う共通ライブラリです。Unity 202
 
 ## 導入
 
-- VPM で配布する製品は、`package.json` の `vpmDependencies` に `"com.orzshop.core": ">=1.0.0 <2.0.0-a"` を指定します。配布元のパッケージ一覧には Core も登録します。
+- VPM で配布する製品は、`package.json` の `vpmDependencies` に `"com.orzshop.core": ">=1.1.0 <2.0.0-a"` を指定します。配布元のパッケージ一覧には Core も登録します。
 - UnityPackage 版では `Assets/orz_Shop/Core` に各製品が同じ Core を共有します。VPM 版または新しい Core が導入済みの場合は、インポート時に同梱の Core を外してください。
 - ソースから開発する場合は、Unity Package Manager でリポジトリの `package.json` をローカルパッケージとして指定するか、開発プロジェクトの `Assets/orz_Shop/Core` に配置します。両方を同時に使うとアセンブリが重複します。
 
@@ -18,8 +18,10 @@ orz_Shop の Unity Editor 拡張で使う共通ライブラリです。Unity 202
 | --- | --- |
 | `AssetPaths` | ファイル名の禁止文字の置換、Assets 相対パスへの変換、フォルダの検証と作成 |
 | `EditorTargets` | シーン上の対象判定、表示用の階層パス、選択の有無を指定できる Ping、Undo グループの開始 |
+| `MeshGeometry` | 三角形数の集計と三角形の境界ボックス計算 |
+| `TextureReadback` | GPU 上のテクスチャをリニア RGBA32 に読み戻す処理 |
 
-`DisplayPath` は指定したルート名を含みます。同名の兄弟を区別する識別子には使えません。`BeginUndoGroup` が返すグループの統合や取り消しは呼び出し側が行います。
+`DisplayPath` はルートを含む表示用のパスです。Undo の確定と取り消しは呼び出し側で行います。`TextureReadback.CreateLinearCopy` の戻り値は呼び出し側で使用後に `DestroyImmediate` してください。
 
 ## 配布用 ZIP
 
