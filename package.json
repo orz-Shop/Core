@@ -1,0 +1,15 @@
+{
+  "name": "com.orzshop.core",
+  "displayName": "orz_Shop Core",
+  "version": "1.0.0",
+  "description": "Shared Unity Editor utilities for orz_Shop tools.",
+  "url": "https://github.com/orz-Shop/Core/releases/download/v1.0.0/com.orzshop.core-1.0.0.zip",
+  "unity": "2022.3",
+  "author": {
+    "name": "orz_Shop",
+    "email": "310379120+orzkwsk@users.noreply.github.com"
+  },
+  "legacyFolders": {
+    "Assets/orz_Shop/Core": "e49b9c836f6b5136b8801815b24f78e6"
+  }
+}

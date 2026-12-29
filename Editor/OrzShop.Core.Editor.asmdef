@@ -1,0 +1,9 @@
+{
+  "name": "OrzShop.Core.Editor",
+  "rootNamespace": "OrzShop.Core.Editor",
+  "references": [],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}
