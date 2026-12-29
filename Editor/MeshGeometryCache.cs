@@ -39,8 +39,6 @@ namespace OrzShop.Core.Editor
         private static readonly Dictionary<int, MeshSnapshot> Entries = new Dictionary<int, MeshSnapshot>();
         private static readonly Queue<int> Order = new Queue<int>(Capacity);
 
-        static MeshGeometryCache() => Undo.undoRedoPerformed += Clear;
-
         public static MeshSnapshot Get(Mesh mesh)
         {
             if (mesh == null) throw new ArgumentNullException(nameof(mesh));
@@ -76,9 +74,9 @@ namespace OrzShop.Core.Editor
             Order.Clear();
         }
 
-        internal static void InvalidateAssets(string[] paths)
+        public static void InvalidateAssets(string[] paths)
         {
-            if (paths.Length == 0) return;
+            if (paths == null || paths.Length == 0) return;
             // Check every embedded mesh, including multiple sub-assets of the same FBX.
             for (int i = Order.Count; i > 0; --i)
             {
@@ -91,16 +89,6 @@ namespace OrzShop.Core.Editor
                 }
                 else Order.Enqueue(key);
             }
-        }
-    }
-
-    internal sealed class MeshCachePostprocessor : AssetPostprocessor
-    {
-        private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
-        {
-            MeshGeometryCache.InvalidateAssets(imported);
-            MeshGeometryCache.InvalidateAssets(deleted);
-            MeshGeometryCache.InvalidateAssets(movedFrom);
         }
     }
 

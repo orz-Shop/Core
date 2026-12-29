@@ -15,25 +15,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build ZIP from tracked package files
-        id: build
+      - name: Build Core and VPM listing
         shell: pwsh
-        run: |
-          $package = Get-Content -Raw package.json | ConvertFrom-Json
-          $tag = "v$($package.version)"
-          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne $tag) {
-            throw "Expected tag $tag"
-          }
-          $zip = "$($package.name)-$($package.version).zip"
-          if ($package.url -cne "https://github.com/orz-Shop/Core/releases/download/$tag/$zip") {
-            throw "Check package.json download URL for $tag"
-          }
-          git archive --format=zip --output="$zip" HEAD -- package.json Editor.meta Editor
-          if ($LASTEXITCODE -ne 0) { throw 'Package build failed' }
-          Get-FileHash -Algorithm SHA256 -LiteralPath $zip | Format-List
-          "zip=$zip" >> $env:GITHUB_OUTPUT
+        run: ./.github/Build-Vpm.ps1 -OutputDirectory "$env:RUNNER_TEMP/Core-VPM"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: ${{ steps.build.outputs.zip }}
-          archive: false
+          name: Core-VPM
+          path: ${{ runner.temp }}/Core-VPM/
           if-no-files-found: error

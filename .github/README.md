@@ -1,11 +1,11 @@
 # orz_Shop Core
 
-orz_Shop の Unity Editor 拡張で使う共通ライブラリです。Unity 2022.3 に対応し、VRChat SDK、Modular Avatar、NDMF への依存はありません。Core 単体ではメニューや毎フレームの更新処理を追加しません。
+Unity 2022.3 の Editor 拡張向けの共通ライブラリです。VRChat SDK、Modular Avatar、NDMF への依存はありません。Core 単体ではメニュー、コンポーネント、イベント監視を追加しません。
 
 ## 導入
 
-- VPM で配布する製品は、`package.json` の `vpmDependencies` に `"com.orzshop.core": ">=1.0.0 <2.0.0-a"` を指定します。配布元のパッケージ一覧には Core も登録します。
-- UnityPackage 版では `Assets/orz_Shop/Core` に各製品が同じ Core を共有します。VPM 版または新しい Core が導入済みの場合は、インポート時に同梱の Core を外してください。
+- VPM で `com.orzshop.core` を導入します。各製品は別途入手した `.unitypackage` を Unity にインポートします。
+- 旧形式の Core 同梱版は `Assets/orz_Shop/Core` を使用します。VPM の Core と併用しないでください。
 - ソースから開発する場合は、Unity Package Manager でリポジトリの `package.json` をローカルパッケージとして指定するか、開発プロジェクトの `Assets/orz_Shop/Core` に配置します。両方を同時に使うとアセンブリが重複します。
 
 **VPM への移行時は `legacyFolders` に指定された `Assets/orz_Shop/Core` が削除対象になります。** この場所で Git 管理している場合は、未コミットの変更や `.git` を含む作業フォルダをプロジェクト外に退避してから移行してください。
@@ -28,14 +28,16 @@ orz_Shop の Unity Editor 拡張で使う共通ライブラリです。Unity 202
 
 `TriangleBvh` は渡された配列を参照します。頂点を変更したら `Refit()` を呼び、インデックスが変わったら再構築してください。`FrontFaces` は表面のみ、`BothSides` は両面を対象とします。`Surface` は小さな面や境界のサンプリング用に面の大きさに応じた許容差を使います。
 
-`MeshRaycaster` は `Surface` で判定します。判定結果の面番号は `mesh.triangles` の並びに対応します。再インポート・Undo・編集後に `Geometry.IsCurrent` が false なら作り直してください。非永続メッシュは共有されないため、直接書き換えた後は再取得が必要です。
+`MeshRaycaster` は `Surface` で判定します。判定結果の面番号は `mesh.triangles` の並びに対応します。再インポート・Undo・編集後に `Geometry.IsCurrent` が false なら作り直してください。非永続メッシュは共有されないため、直接書き換えた後は再取得が必要です。キャッシュを使う製品側で、Undo・Redo 時に `MeshGeometryCache.Clear()`、インポート・削除・移動元のパスごとに `MeshGeometryCache.InvalidateAssets(paths)` を呼んでください。
 
-## 配布用 ZIP
+## VPM 配布
 
-GitHub Actions の **Build VPM package** を手動実行するか、`package.json` のバージョンに対応する `vX.Y.Z` タグを Push すると、VPM 用 ZIP が生成されます。ローカルでもリポジトリのルートから同じ内容を作成できます。
+GitHub Actions の **Build VPM package** を手動実行するか、`package.json` と一致する `vX.Y.Z` タグを Push すると、Core の ZIP とその SHA-256 を含む `index.json` が生成されます。PowerShell 7 でもリポジトリ直下から同じ処理を実行できます。入力はコミット済みの HEAD、出力先は新規ディレクトリです。
 
-```sh
-git archive --format=zip --output=../com.orzshop.core-1.0.0.zip HEAD -- package.json Editor.meta Editor
+```powershell
+pwsh -File .github/Build-Vpm.ps1 -OutputDirectory ../Core-VPM
 ```
 
-ZIP のファイル名は配布するバージョンに合わせます。GitHub Release への添付と VPM 一覧の更新は別途行います。
+公開時は同じビルドの ZIP と `index.json` を、そのバージョンの GitHub Release に添付し、最新の安定版に設定します。Actions は公開を行いません。一覧にはこのバージョンの Core のみが含まれます。
+
+VCC・ALCOM の登録先は `https://github.com/orz-Shop/Core/releases/latest/download/index.json` です。公開リポジトリに対象の Release がある場合に利用できます。
